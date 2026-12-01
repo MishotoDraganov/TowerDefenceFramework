@@ -1,4 +1,5 @@
-﻿using GameFramework;
+﻿using AI_TowerDefense;
+using GameFramework;
 using System;
 using System.Collections.Generic;
 using static GameFramework.Player;
@@ -137,9 +138,9 @@ namespace AI_Strategy
             MinGoldForSurplus = (int)(MinGoldForSurplus * (GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax)/100.0f));
 
             //dont need to format these rn whatever
-            SoldierAvoidingTowerValue = SoldierAvoidingTowerValue * GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax);
-            SoldierSafetyValue = SoldierSafetyValue * GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax);
-            SoldierQuickestPathValue = SoldierQuickestPathValue * GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax);
+            //SoldierAvoidingTowerValue = SoldierAvoidingTowerValue * GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax);
+            //SoldierSafetyValue = SoldierSafetyValue * GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax);
+            //SoldierQuickestPathValue = SoldierQuickestPathValue * GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax);
 
 
 
@@ -148,6 +149,7 @@ namespace AI_Strategy
             TowerProximityValue = TowerProximityValue * (float)(GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax)/100.0f);
             TowerOptimalRangeSoldierRange = TowerOptimalRangeSoldierRange * (float)(GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax)/100.0f);
             TowerAvoidSoldierRange = TowerAvoidSoldierRange * (float)(GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax)/100.0f);
+
             TowerYValue = TowerYValue * (float)(GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax)/100.0f);
         }
 
@@ -221,7 +223,7 @@ namespace AI_Strategy
             for (int i = 0; i < Soldiers.Count; i++)
                 for (int y = 0; y < PlayerLane.HEIGHT; y++) //big assumption that enemies are moving straight forward lol
                 {
-                    AddScoreToTowerPlacementForRange(new Vector2(Soldiers[i].PosX, y), 1, towerAvoidSoldierRange);
+                    AddScoreToTowerPlacementForRange(new Vector2(Soldiers[i].PosX, y), 1, -towerAvoidSoldierRange);
                     AddScoreToTowerPlacementForRange(new Vector2(Soldiers[i].PosX, y), 2, towerOptimalRangeSoldierRange);
                 }
             
@@ -246,7 +248,7 @@ namespace AI_Strategy
                         if (distance == 0)
                             continue;
 
-                        TowerPlacingScore[x, y] += proximityValue / distance;
+                        TowerPlacingScore[x, y] += proximityValue;// / (distance/(float)range);
                     }
                 }
             }
@@ -282,21 +284,19 @@ namespace AI_Strategy
             homePlaneData = new PlaneData(player.HomeLane);
             enemyPlaneData = new PlaneData(player.EnemyLane);
 
-            /*
-            if (playerGeneDistribution == 0)
-                genes = new Genes(
-                    new Vector3(0.682243f, 0.2429906f, 0.07476635f), 81, 50,
-                    0.0f, 0.0f, 0.0f,
-                    0.84f, 0.57f, 0.36f, 0.0f);
+            if (!Settings.RunGeneticSelectionOrJustPlaying)
+            {
+                if (playerGeneDistribution == 0)
+                    genes = new Genes(new Vector3(0.9152873f, 0.0006818f, 0.0746445f), 49, 72, 0, 0, 0, 0.7851682f, 2.349797f, 7.212685f, 4.202294f);
 
-            if (playerGeneDistribution == 1)
-                genes = new Genes(
-         new Vector3(0.9f, 0.0f, 0.1f), 49, 100,
-         1.0f, 1.0f, 1.0f,
-         0.0f, 0f, 0f, 0.0f);
 
-            playerGeneDistribution++;
-            */
+                if (playerGeneDistribution == 1)
+                    genes = new Genes(new Vector3(0.2311558f, 0.4221105f, 0.3467337f), 25, 35, 0, 0, 0, 2.7f, 5.36f, 1.03f, 1.44f);
+
+
+
+                playerGeneDistribution++;
+            }           
         }
         bool isBursting = false;
 
@@ -321,18 +321,25 @@ namespace AI_Strategy
 
             if (player.Gold < genes.MinGoldForBurst && !isBursting)//regular
             {
-                float chancePercent = (float)(GRandom.Next(101)) / 100.0f;
-                if (chancePercent < towerPercentage && validTowerPlacements.Count > 0 && player.Gold > buyTowerCost)
+                bool continueLoop = true;
+                while (continueLoop==true && player.Gold < genes.MinGoldForBurst && !isBursting)
                 {
-                    TryPlaceTower();
-                }
-                else if (chancePercent < towerPercentage + soldierPercentage && player.Gold > buySoldierCost)
-                {
-                    PlaceSoldier(ref soldiersPlacedThisTurn);
-                }
-                else
-                {
-                    //DebugLogger.Log(" Preserve Money!");
+                    float chancePercent = (float)(GRandom.Next(101)) / 100.0f;
+                    if (chancePercent < towerPercentage && validTowerPlacements.Count > 0 && player.Gold > buyTowerCost)
+                    {
+                        continueLoop = TryPlaceTower();
+                    }
+                    else if (chancePercent < towerPercentage + soldierPercentage && player.Gold > buySoldierCost)
+                    {
+                        continueLoop = PlaceSoldier(ref soldiersPlacedThisTurn);
+                    }
+                    else
+                    {
+                        //DebugLogger.Log(" Preserve Money!");
+                        continueLoop = false;
+                    }
+
+                    if (!continueLoop) break;
                 }
             }
             else//burst
@@ -444,7 +451,7 @@ namespace AI_Strategy
         {
             if (soldiersPlacedThisTurn >= PlayerLane.WIDTH)
             {
-                DebugLogger.Log("CAN'T PLACE MORE SOLDIERS!");
+                //DebugLogger.Log("CAN'T PLACE MORE SOLDIERS!");
                 return false;
             }
 

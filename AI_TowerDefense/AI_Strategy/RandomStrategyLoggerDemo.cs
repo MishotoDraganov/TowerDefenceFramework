@@ -48,12 +48,12 @@ namespace AI_Strategy
         {
 
           //DebugLoger.Log(Tower.GetNextTowerCosts(defendLane));
-            DebugLogger.Log("#" + messageCounter + " Deployed Soldier!");
+          //  DebugLogger.Log("#" + messageCounter + " Deployed Soldier!");
             messageCounter++;
 
             while (messageCounter is > 5 and <= 15)
             {
-                DebugLogger.Log("#" + messageCounter + " " + random.Next(1000), true);
+            //    DebugLogger.Log("#" + messageCounter + " " + random.Next(1000), true);
                 //DebugLoger.Log("#" + messageCounter + ": " + random.Next(1000));
                 messageCounter++;
 

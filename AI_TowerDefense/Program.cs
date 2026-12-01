@@ -30,7 +30,7 @@ namespace AI_TowerDefense
 
     public class SelectionParameters
     {
-        public  int contestants = 10;//max amount of contestants
+        public  int contestants = 12;//max amount of contestants
         public  float killLastPercentOfContestants = 0.5f; //kill this percent of lowest scoring contestants
         public  float duplicateTopPercentOfContestants = 0.3f; //duplicate and mutate this amount of highest scoring contestants
         public float mutationSwing = 1.1f;
@@ -59,14 +59,14 @@ namespace AI_TowerDefense
     public static class Settings
     {
         //types of selection
-        static SelectionParameters regularSelection = new SelectionParameters(20, 0.2f, 0.2f, 0.05f, 40, SelectionParameters.Mode.EveryoneVSEveryone);
-        static SelectionParameters highRandomnessContestants = new SelectionParameters(50, 0.9f, 0.1f, 0.1f, 50, SelectionParameters.Mode.Tournament);
+        static SelectionParameters regularSelection = new SelectionParameters(10, 0.5f, 0.2f, 0.05f, 20, SelectionParameters.Mode.EveryoneVSEveryone);
+        static SelectionParameters highRandomnessContestants = new SelectionParameters(20, 0.9f, 0.1f, 0.1f, 50, SelectionParameters.Mode.Tournament);
 
 
 
 
-        public static bool RunGeneticSelectionOrJustPlaying = true; //first true(bare bones, no printing), second false(printing gamestates)
-        public static SelectionParameters UsedSelection = regularSelection;
+        public static bool RunGeneticSelectionOrJustPlaying = false; //first true(bare bones, no printing), second false(printing gamestates)
+        public static SelectionParameters UsedSelection = highRandomnessContestants;
     }
 
 
@@ -139,12 +139,16 @@ namespace AI_TowerDefense
 
             SelectionParameters selection = Settings.UsedSelection;
 
+            genePairs.Add(new GenesWonGamesPair(new Genes(new Vector3(0.9152873f, 0.006818f, 0.0746445f), 31, 48, 0, 0, 0, 0.7851682f, 2.349797f, 7.212685f, 4.202294f)));
+
+            genePairs.Add(new GenesWonGamesPair(new Genes(new Vector3(0.8416823f, 0f, 0.1583177f), 40, 5, 0, 0, 0, 9.97f, 5.85f, 7.14f, 0.82f)));
+
             genePairs.Add(new GenesWonGamesPair(new Genes(new Vector3(0.2568808f, 0.3577982f, 0.3853211f), 53, 24, 0, 0, 0, 9.97f, 5.85f, 7.14f, 0.82f)));
 
 
             genePairs.Add(new GenesWonGamesPair(new Genes(new Vector3(0.4107143f, 0.3169643f, 0.2723214f), 20, 74, 0, 0, 0, 3.5f, 5.57f, 7.73f, 6.52f)));
 
-
+            /*
             //again
             genePairs.Add(new GenesWonGamesPair(new Genes(new Vector3(0.8522508f, 0f, 0.1477492f), 24, 15, 0, 0, 0, 0, 0, 0, 0)));
 
@@ -160,6 +164,12 @@ namespace AI_TowerDefense
             genePairs.Add(new GenesWonGamesPair(new Genes(new Vector3(0.682243f, 0.2429906f, 0.07476635f), 81, 50,0.0f, 0.0f, 0.0f,0.84f, 0.57f, 0.36f, 0.0f)));
             genePairs.Add(new GenesWonGamesPair(new Genes(new Vector3(0.9172621f, 0.0f, 0.08273788f), 49, 100,1.0f, 1.0f, 1.0f, 0.0f, 0f, 0f, 0.0f)));
 
+
+            */
+
+
+
+            /*
             //newest
             genePairs.Add(new GenesWonGamesPair(new Genes(new Vector3(-1.264861E-08f, 1.0f, 0.0f), 0, 0, 0, 0, 0, -99999999, 9999999, 999999999, 0)));
 
@@ -177,7 +187,7 @@ namespace AI_TowerDefense
             genePairs.Add(new GenesWonGamesPair(new Genes(new Vector3(0.4466667f, 0.2f, 0.3533333f), 39, 92, 0, 0, 0, 0.57f, 0.99f, 0.57f, 0)));
             genePairs.Add(new GenesWonGamesPair(new Genes(new Vector3(0.4358974f, 0.1282051f, 0.4358974f), 51, 26, 0, 0, 0, 0.76f, 0.17f, 0.08f, 0)));
 
-
+            */
 
 
 
