@@ -16,9 +16,16 @@ namespace AI_Strategy
             this.x = x;
             this.y = y;
         }
-        public static float Distance(Vector2 a, Vector2 b)
+        public static float Dist(Vector2 a, Vector2 b)
         {
             return (float)Math.Sqrt(Math.Pow(a.x - b.x, 2) + Math.Pow(a.y - b.y, 2));
+        }
+        public static float GridDist(Vector2 a, Vector2 b)
+        {
+            return Math.Max(
+                Math.Abs(a.x - b.x),
+                Math.Abs(a.y - b.y)
+            );
         }
     }
 
@@ -45,6 +52,11 @@ namespace AI_Strategy
             this.y = y / total;
             this.z = z / total;
         }
+        public override string ToString()
+        {
+            string toString = x + " " + y + " " + z;
+            return toString;
+        }
     }
   
     public class Genes
@@ -53,8 +65,6 @@ namespace AI_Strategy
         public Vector3 EconomicProbalisticTriangle { get; set; }
         public int MinGoldForBurst { get; private set; }
         public int MinGoldForSurplus { get; private set; } //to spawn towers if all soldiers are spawned
-
-        public bool Adaptable { get; private set; }
 
 
         //Soldier Place and Move Chromosome; adds weight to A* for now-> will change it to D* Lite;
@@ -71,14 +81,30 @@ namespace AI_Strategy
 
         public float TowerYValue { get; private set; }
 
+        public Genes()
+        {
+            EconomicProbalisticTriangle = new Vector3(GeneticAlgoStrategy.GRandom.Next(100) / 100f, GeneticAlgoStrategy.GRandom.Next(100) / 100f, GeneticAlgoStrategy.GRandom.Next(100) / 100f);
+            EconomicProbalisticTriangle = EconomicProbalisticTriangle.normalized();
+
+            MinGoldForBurst = GeneticAlgoStrategy.GRandom.Next(100);
+            MinGoldForSurplus = GeneticAlgoStrategy.GRandom.Next(100);
+
+            SoldierAvoidingTowerValue = 0;
+            SoldierSafetyValue = 0;
+            SoldierQuickestPathValue = 0;
+
+            TowerProximityValue = GeneticAlgoStrategy.GRandom.Next(1000) / 100f;
+            TowerOptimalRangeSoldierRange = GeneticAlgoStrategy.GRandom.Next(1000) / 100f;
+            TowerAvoidSoldierRange = GeneticAlgoStrategy.GRandom.Next(1000) / 100f;
+            TowerYValue = GeneticAlgoStrategy.GRandom.Next(1000) / 100f;
+        }
         public Genes(
-            Vector3 economicTriangle,int minGoldForBurst, int minGoldForSurplus, bool adaptable,
+            Vector3 economicTriangle,int minGoldForBurst, int minGoldForSurplus,
             float towerAvoidingValue, float soldierSafetyValue, float quickestTurnValue, 
             float towerproximityValue, float respondToSoldierPlacementValue, float avoidSoldierRangeValue, float towerYValue)
         {
             EconomicProbalisticTriangle = economicTriangle;
             EconomicProbalisticTriangle = EconomicProbalisticTriangle.normalized();
-            Adaptable = adaptable;
 
             MinGoldForBurst = minGoldForBurst;
             MinGoldForSurplus = minGoldForSurplus;
@@ -91,6 +117,60 @@ namespace AI_Strategy
             TowerOptimalRangeSoldierRange = respondToSoldierPlacementValue;
             TowerAvoidSoldierRange = avoidSoldierRangeValue;
             TowerYValue = towerYValue;
+        }
+
+        public void Mutate(float mutationSwing)
+        {
+            //muttationSwing = 0.2f; - default
+            int mutMax = (int)((mutationSwing+1.0f) * 100.0f);
+            int mutMin = (int)((1.0f-mutationSwing) * 100.0f);
+
+            EconomicProbalisticTriangle = new Vector3(
+                EconomicProbalisticTriangle.x * (float)(GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax)/100.0f),
+                EconomicProbalisticTriangle.y * (float)(GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax)/100.0f),
+                EconomicProbalisticTriangle.z * (float)(GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax)/100.0f));
+
+            EconomicProbalisticTriangle = EconomicProbalisticTriangle.normalized();
+
+
+            MinGoldForBurst = (int)(MinGoldForBurst * (GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax)/100.0f));
+            MinGoldForSurplus = (int)(MinGoldForSurplus * (GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax)/100.0f));
+
+            //dont need to format these rn whatever
+            SoldierAvoidingTowerValue = SoldierAvoidingTowerValue * GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax);
+            SoldierSafetyValue = SoldierSafetyValue * GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax);
+            SoldierQuickestPathValue = SoldierQuickestPathValue * GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax);
+
+
+
+
+
+            TowerProximityValue = TowerProximityValue * (float)(GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax)/100.0f);
+            TowerOptimalRangeSoldierRange = TowerOptimalRangeSoldierRange * (float)(GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax)/100.0f);
+            TowerAvoidSoldierRange = TowerAvoidSoldierRange * (float)(GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax)/100.0f);
+            TowerYValue = TowerYValue * (float)(GeneticAlgoStrategy.GRandom.Next(mutMin, mutMax)/100.0f);
+        }
+
+        public override string ToString()
+        {
+
+            string toString = "("
+
+               
+            + EconomicProbalisticTriangle.ToString() + "), "
+            + MinGoldForBurst + ", "
+            + MinGoldForSurplus + ", "
+
+            + SoldierAvoidingTowerValue + ", "
+            + SoldierSafetyValue + ", "
+            + SoldierQuickestPathValue + ", "
+
+            + TowerProximityValue + ", "
+            + TowerOptimalRangeSoldierRange + ", "
+            + TowerAvoidSoldierRange + ", "
+            + TowerYValue;
+                
+            return toString;
         }
     }
 
@@ -161,7 +241,7 @@ namespace AI_Strategy
                     if ((0 <= x && x < PlayerLane.WIDTH && 0 <= y && y < PlayerLane.HEIGHT) &&
                         ((int)cellPos.x != x && (int)cellPos.y != y))
                     {
-                        float distance = Vector2.Distance(cellPos, new Vector2(x, y));
+                        float distance = Vector2.GridDist(cellPos, new Vector2(x, y));
 
                         if (distance == 0)
                             continue;
@@ -173,36 +253,79 @@ namespace AI_Strategy
         }
     }
 
-    public class DragoStrategyTest : AbstractStrategy
+    public class GeneticAlgoStrategy : AbstractStrategy
     {
-        private static Random random = new Random();
+        public static Random GRandom = new Random();
 
         private static int playerGeneDistribution = 0;
 
         private Genes genes;
+        public Genes GetGenes() { return genes; }
+        public void SetGenes(Genes newGenes) { genes = newGenes; }
+
 
         private PlaneData homePlaneData, enemyPlaneData;
-        public DragoStrategyTest(Player player) : base(player)
+
+
+        public GeneticAlgoStrategy(Player player, Genes newGenes) : base(player)
+        {
+            homePlaneData = new PlaneData(player.HomeLane);
+            enemyPlaneData = new PlaneData(player.EnemyLane);
+
+            genes = newGenes;
+        }
+
+
+        //for actual fights
+        public GeneticAlgoStrategy(Player player) : base(player)
         {
             homePlaneData = new PlaneData(player.HomeLane);
             enemyPlaneData = new PlaneData(player.EnemyLane);
 
 
 
+            /*
+
+            /*
             if (playerGeneDistribution == 0)
                 genes = new Genes(
-                    new Vector3(0.9f, 0.0f, 0.07f), 49, 100, false,
-                    1.0f, 1.0f, 1.0f,
-                    1.0f, 1.0f, 1.0f, 0.0f);
+                    new Vector3(0.682243f, 0.2429906f, 0.07476635f), 81, 50,
+                    0.0f, 0.0f, 0.0f,
+                    0.84f, 0.57f, 0.36f, 0.0f);
 
             if (playerGeneDistribution == 1)
                 genes = new Genes(
-                         new Vector3(0.9f, 0.0f, 0.07f), 49, 100, false,
+         new Vector3(0.9f, 0.0f, 0.1f), 49, 100,
+         1.0f, 1.0f, 1.0f,
+         0.0f, 0f, 0f, 0.0f);
+
+            playerGeneDistribution++;
+            */
+
+            /*
+                          genes = new Genes(
+         new Vector3(0.9f, 0.0f, 0.1f), 49, 100,
+         1.0f, 1.0f, 1.0f,
+         0.0f, 5.0f, 0.5f, 0.0f);
+
+
+
+
+            if (playerGeneDistribution == 0)
+                genes = new Genes(
+                         new Vector3(0.9f, 0.0f, 0.1f), 49, 100,
                          1.0f, 1.0f, 1.0f,
-                         0.0f, 10.0f, 10.0f, 0.0f);
+                         0.0f, 5.0f, 0.5f, 0.0f);
+
+            if (playerGeneDistribution == 1)
+                genes = new Genes(
+                         new Vector3(0.9f, 0.0f, 0.1f), 49, 100,
+                         1.0f, 1.0f, 1.0f,
+                         0.1f, 0.5f, 0.5f, 0.0f);
 
 
             playerGeneDistribution++;
+            */
         }
         bool isBursting = false;
 
@@ -227,7 +350,7 @@ namespace AI_Strategy
 
             if (player.Gold < genes.MinGoldForBurst && !isBursting)//regular
             {
-                float chancePercent = (float)(random.Next(101)) / 100.0f;
+                float chancePercent = (float)(GRandom.Next(101)) / 100.0f;
                 if (chancePercent < towerPercentage && validTowerPlacements.Count > 0 && player.Gold > buyTowerCost)
                 {
                     TryPlaceTower();
@@ -244,10 +367,12 @@ namespace AI_Strategy
             else//burst
             {
                 
-                isBursting = true;
+               if(player.Gold > buySoldierCost) isBursting = true;
                 while (isBursting)
                 {
-                    if (player.Gold < buySoldierCost || soldiersPlacedThisTurn >= PlayerLane.WIDTH)
+                    if (soldiersPlacedThisTurn >= PlayerLane.WIDTH) break;
+
+                    if (player.Gold < buySoldierCost)
                     {
                         isBursting = false;
                     }
@@ -328,17 +453,14 @@ namespace AI_Strategy
 
                 
                 Vector2 placement = validPlacements[bestPlacementIndex];
-                DebugLogger.Log("try place at best place" + placement.x + ", " + placement.y);
                 TowerPlacementResult result = player.TryBuyTower<Tower>((int)placement.x, (int)placement.y);
 
                 if (result == TowerPlacementResult.Success)
                 {
-                    DebugLogger.Log("place success " + placement.x + ", " + placement.y);
                     return true;
                 }
                 else
                 {
-                    DebugLogger.Log("place failed " + placement.x + ", " + placement.y + " result: " + result);
                     return false;
                 }
                

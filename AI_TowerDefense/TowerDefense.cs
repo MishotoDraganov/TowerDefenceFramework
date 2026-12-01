@@ -2,8 +2,10 @@
 using GameFramework;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using Threading;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace AI_TowerDefense
 {
@@ -32,7 +34,9 @@ namespace AI_TowerDefense
         private readonly AbstractStrategy _playerAStrategy;
         private readonly AbstractStrategy _playerBStrategy;
 
+
         private int turns = 0;
+        
 
         private static TowerDefense instance = null;
 
@@ -42,7 +46,42 @@ namespace AI_TowerDefense
          * 
          * creates a new TowerDefense.
          */
-        private TowerDefense()
+
+
+
+        /// <summary>
+        /// Drago Additions
+        /// </summary>
+        public readonly GeneticAlgoStrategy PlayerAGenStrategy, PlayerBGenStrategy;
+        public readonly Player PlayerA, PlayerB;
+
+        public TowerDefense(Genes newGenesA, Genes newGenesB)
+        {
+            _lane1 = new PlayerLane();
+            _lane2 = new PlayerLane();
+
+            _playerA = new Player("O", _lane1, _lane2);
+            _playerB = new Player("H", _lane2, _lane1);
+
+            // here you replace the selected strategy with your strategy class(es).
+            // Your strategy should at least be able to beat random!
+
+            PlayerAGenStrategy = new GeneticAlgoStrategy(_playerA, newGenesA);
+            PlayerBGenStrategy = new GeneticAlgoStrategy(_playerB, newGenesB);
+
+
+            _playerAStrategy = PlayerAGenStrategy;
+            _playerBStrategy = PlayerBGenStrategy;
+
+            PlayerA = _playerA;
+            PlayerB = _playerB;
+
+            instance = this;
+        }
+
+
+
+        public TowerDefense()
         {
             _lane1 = new PlayerLane();
             _lane2 = new PlayerLane();
@@ -52,9 +91,18 @@ namespace AI_TowerDefense
 
             // here you replace the selected strategy with your strategy class(es).
             // Your strategy should at least be able to beat random!
-            
-            _playerAStrategy = new DragoStrategyTest(_playerA);
-            _playerBStrategy = new DragoStrategyTest(_playerB);
+
+            PlayerAGenStrategy = new GeneticAlgoStrategy(_playerA);
+            PlayerBGenStrategy = new GeneticAlgoStrategy(_playerB);
+
+
+            _playerAStrategy = PlayerAGenStrategy;
+            _playerBStrategy = PlayerBGenStrategy;
+
+            PlayerA = _playerA;
+            PlayerB = _playerB;
+
+            instance = this;
         }
 
         public static TowerDefense Instance => instance ??= new TowerDefense();
@@ -66,47 +114,49 @@ namespace AI_TowerDefense
          */
         private void PrintLanes()
         {
-            Console.SetCursorPosition(0, 0);
-            Console.Write("Turns: " + turns + "");
+            
+             Console.SetCursorPosition(0, 0);
+             Console.Write("Turns: " + turns + "");
 
-            ConsoleColor defaultColor = Console.ForegroundColor;
-            Console.SetCursorPosition(0, 2);
+             ConsoleColor defaultColor = Console.ForegroundColor;
+             Console.SetCursorPosition(0, 2);
 
-            string clearSpaces = "                    ";
+             string clearSpaces = "                    ";
 
-            Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine("Player A");
-            Console.ForegroundColor = defaultColor;
+             Console.ForegroundColor = ConsoleColor.Yellow;
+             Console.WriteLine("Player A");
+             Console.ForegroundColor = defaultColor;
 
-            Console.WriteLine("Score: " + _playerA.Score + clearSpaces);
-            Console.WriteLine("Gold:  " + _playerA.Gold + clearSpaces);
+             Console.WriteLine("Score: " + _playerA.Score + clearSpaces);
+             Console.WriteLine("Gold:  " + _playerA.Gold + clearSpaces);
 
-            Console.SetCursorPosition(35, 2);
+             Console.SetCursorPosition(35, 2);
 
-            Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine("Player B");
-            Console.ForegroundColor = defaultColor;
+             Console.ForegroundColor = ConsoleColor.Yellow;
+             Console.WriteLine("Player B");
+             Console.ForegroundColor = defaultColor;
 
-            Console.SetCursorPosition(35, 3);
-            Console.WriteLine("Score: " + _playerB.Score + clearSpaces);
+             Console.SetCursorPosition(35, 3);
+             Console.WriteLine("Score: " + _playerB.Score + clearSpaces);
 
-            Console.SetCursorPosition(35, 4);
-            Console.WriteLine("Gold:  " + _playerB.Gold + clearSpaces);
-            Console.WriteLine("");
+             Console.SetCursorPosition(35, 4);
+             Console.WriteLine("Gold:  " + _playerB.Gold + clearSpaces);
+             Console.WriteLine("");
 
-            for (int y = 0; y < PlayerLane.HEIGHT; y++)
-            {
-                for (int x = 0; x < PlayerLane.WIDTH; x++)
-                {
-                    _lane1.GetCellAt(x, y).PrintCell();
-                }
-                Console.Write("| +++ ");
-                for (int x = 0; x < PlayerLane.WIDTH; x++)
-                {
-                    _lane2.GetCellAt(x, PlayerLane.HEIGHT - y - 1).PrintCell();
-                }
-                Console.WriteLine("|");
-            }
+                        for (int y = 0; y < PlayerLane.HEIGHT; y++)
+                        {
+                            for (int x = 0; x < PlayerLane.WIDTH; x++)
+                            {
+                                _lane1.GetCellAt(x, y).PrintCell();
+                            }
+                            Console.Write("| +++ ");
+                            for (int x = 0; x < PlayerLane.WIDTH; x++)
+                            {
+                                _lane2.GetCellAt(x, PlayerLane.HEIGHT - y - 1).PrintCell();
+                            }
+                            Console.WriteLine("|");
+                        }
+                 
         }
 
 
@@ -114,10 +164,14 @@ namespace AI_TowerDefense
          * Automatically called by the game play. Forbidden to use as part of
          * the assignment.
          */
+
+        private int maxTurns = 1000;
         public void RunGame()
         {
-            while (turns < 1000)
+
+            while (turns < maxTurns)
             {
+
                 if (Console.KeyAvailable && Console.ReadKey().Key == ConsoleKey.Enter)
                 {
                     this.fastSpeedActivated = !this.fastSpeedActivated;
@@ -129,7 +183,7 @@ namespace AI_TowerDefense
                 _playerAStrategy.DeploySoldiers();
                 _playerBStrategy.DeploySoldiers();
 
-                PrintLanes();
+                if (!Settings.RunGeneticSelectionOrJustPlaying) PrintLanes();
                 //Thread.Sleep(this.fastSpeedActivated ? FAST_SPEED_MS : NORMAL_SPEED_MS);
 
                 _lane1.SoldierAction();
@@ -140,14 +194,16 @@ namespace AI_TowerDefense
                 _playerA.Earn();
                 _playerB.Earn();
 
-                PrintLanes();
+                if (!Settings.RunGeneticSelectionOrJustPlaying) PrintLanes();
 
-                DebugLogger.RenderCache();
-                //Thread.Sleep(this.fastSpeedActivated ? FAST_SPEED_MS : NORMAL_SPEED_MS);
-            }
+                if (!Settings.RunGeneticSelectionOrJustPlaying) DebugLogger.RenderCache();
+            }          
 
-            Console.ReadKey();
+
+            turns = 0;
         }
+
+
 
 
         /*

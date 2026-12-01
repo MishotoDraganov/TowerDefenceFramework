@@ -13,6 +13,7 @@ namespace GameFramework
 
         private string name = "";
 
+
         /*
          * returns the player name.
          */
