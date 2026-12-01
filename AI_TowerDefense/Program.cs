@@ -59,14 +59,14 @@ namespace AI_TowerDefense
     public static class Settings
     {
         //types of selection
-        static SelectionParameters regularSelection = new SelectionParameters(10, 0.5f, 0.3f, 0.2f, 20, SelectionParameters.Mode.EveryoneVSEveryone);
+        static SelectionParameters regularSelection = new SelectionParameters(20, 0.2f, 0.2f, 0.05f, 40, SelectionParameters.Mode.EveryoneVSEveryone);
         static SelectionParameters highRandomnessContestants = new SelectionParameters(50, 0.9f, 0.1f, 0.1f, 50, SelectionParameters.Mode.Tournament);
 
 
 
 
         public static bool RunGeneticSelectionOrJustPlaying = true; //first true(bare bones, no printing), second false(printing gamestates)
-        public static SelectionParameters UsedSelection = highRandomnessContestants;
+        public static SelectionParameters UsedSelection = regularSelection;
     }
 
 

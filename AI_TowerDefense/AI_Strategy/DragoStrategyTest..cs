@@ -62,8 +62,8 @@ namespace AI_Strategy
     public class Genes
     {
         //Economic Decision Chromosome; 
-        public Vector3 EconomicProbalisticTriangle { get; set; }
-        public int MinGoldForBurst { get; private set; }
+        public Vector3 EconomicProbalisticTriangle { get; set; } //x = tower, y = soldier, z = preserve money
+        public int MinGoldForBurst { get; private set; } //to spawn soldiers if gold is above this value
         public int MinGoldForSurplus { get; private set; } //to spawn towers if all soldiers are spawned
 
 
@@ -282,10 +282,6 @@ namespace AI_Strategy
             homePlaneData = new PlaneData(player.HomeLane);
             enemyPlaneData = new PlaneData(player.EnemyLane);
 
-
-
-            /*
-
             /*
             if (playerGeneDistribution == 0)
                 genes = new Genes(
@@ -298,31 +294,6 @@ namespace AI_Strategy
          new Vector3(0.9f, 0.0f, 0.1f), 49, 100,
          1.0f, 1.0f, 1.0f,
          0.0f, 0f, 0f, 0.0f);
-
-            playerGeneDistribution++;
-            */
-
-            /*
-                          genes = new Genes(
-         new Vector3(0.9f, 0.0f, 0.1f), 49, 100,
-         1.0f, 1.0f, 1.0f,
-         0.0f, 5.0f, 0.5f, 0.0f);
-
-
-
-
-            if (playerGeneDistribution == 0)
-                genes = new Genes(
-                         new Vector3(0.9f, 0.0f, 0.1f), 49, 100,
-                         1.0f, 1.0f, 1.0f,
-                         0.0f, 5.0f, 0.5f, 0.0f);
-
-            if (playerGeneDistribution == 1)
-                genes = new Genes(
-                         new Vector3(0.9f, 0.0f, 0.1f), 49, 100,
-                         1.0f, 1.0f, 1.0f,
-                         0.1f, 0.5f, 0.5f, 0.0f);
-
 
             playerGeneDistribution++;
             */
